@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台語拼音變調轉換器</title>
+<style>
+    body { 
+        font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; 
+        padding: 20px; 
+        max-width: 700px; 
+        margin: auto; 
+        background-color: #f0f2f5; 
+    }
+    .card { 
+        background: white; 
+        padding: 20px; 
+        border-radius: 12px; 
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+        margin-bottom: 24px; 
+    }
+    h2 { margin-top: 0; font-size: 18px; color: #333; }
+    .hint { font-size: 14px; color: #666; margin-bottom: 12px; }
+    
+    /* 輸入框樣式 */
+    input[type="text"] { 
+        width: 100%; 
+        padding: 14px; 
+        font-size: 20px; 
+        border: 2px solid #ddd; 
+        border-radius: 8px; 
+        box-sizing: border-box; 
+        transition: border-color 0.3s;
+    }
+    input[type="text"]:focus { border-color: #007bff; outline: none; }
+
+    /* 模擬圖片的黑底白字視覺效果 */
+    .preview-area {
+        background-color: black;
+        color: white;
+        text-align: center;
+        padding: 80px 20px;
+        font-size: 56px; /* 大字體 */
+        font-family: Arial, sans-serif;
+        border-radius: 8px;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+    
+    /* 核心排版：調整拼音與數字的相對位置 */
+    ruby { 
+        ruby-position: over; 
+        ruby-align: center; 
+    }
+    rt { 
+        font-size: 0.4em; 
+        color: #e0e0e0; 
+        margin-bottom: 4px; 
+        font-weight: normal;
+    }
+
+    /* 原始碼輸出區 */
+    .code-area { 
+        width: 100%; 
+        height: 80px; 
+        font-family: monospace; 
+        padding: 12px; 
+        box-sizing: border-box; 
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        background-color: #f8f9fa;
+        resize: vertical;
+    }
+</style>
+</head>
+<body>
+
+<div class="card">
+    <h2>1. 請輸入拼音</h2>
+    <div class="hint">支援連續輸入，例如：Soaⁿ7-ti him7-siān3</div>
+    <input type="text" id="inputText" placeholder="請輸入帶數字的拼音..." value="him7-siān3">
+</div>
+
+<div class="card">
+    <h2>2. 視覺預覽 (如圖示呈現)</h2>
+    <div class="preview-area" id="previewArea">
+        <!-- 這裡會由 JS 即時生成畫面 -->
+    </div>
+</div>
+
+<div class="card">
+    <h2>3. 網頁原始碼 (供複製使用)</h2>
+    <div class="hint">如果你需要把這個排版貼到 Anki、部落格或其他支援 HTML 的地方，請複製這裡的代碼：</div>
+    <textarea class="code-area" id="codeArea" readonly></textarea>
+</div>
+
+<script>
+    const inputText = document.getElementById('inputText');
+    const previewArea = document.getElementById('previewArea');
+    const codeArea = document.getElementById('codeArea');
+
+    function updateRuby() {
+        const text = inputText.value;
+        
+        // 核心邏輯：自動尋找「非數字/標點的字母」緊接著「數字」，並轉換成 ruby 標籤
+        // 這樣遇到連字號(-)或空白鍵時，就能自動跳過不處理
+        const htmlString = text.replace(/([^0-9\s\-.,;!?()[\]{}]+)([0-9]+)/g, '<ruby>$1<rt>$2</rt></ruby>');
+        
+        // 即時更新畫面與文字框
+        previewArea.innerHTML = htmlString;
+        codeArea.value = htmlString;
+    }
+
+    // 監聽輸入框，只要打字就會瞬間觸發轉換
+    inputText.addEventListener('input', updateRuby);
+    
+    // 網頁剛打開時，先針對預設值執行一次轉換
+    updateRuby();
+</script>
+</body>
+</html>
